@@ -1,0 +1,16 @@
+services:
+  samba:
+    container_name: ${SAMBA_CONTAINER_NAME}
+    image: ${SAMBA_IMAGE}
+    restart: unless-stopped
+    ports:
+      - "${HOST_LAN_IP}:445:445/tcp"
+    environment:
+      USER: "${SAMBA_USER}"
+      PASS: "${SAMBA_PASS}"
+      NAME: "${SAMBA_SHARE_NAME}"
+      UID: "${SAMBA_UID}"
+      GID: "${SAMBA_GID}"
+      RW: "${SAMBA_RW}"
+    volumes:
+      - ${SAMBA_HOST_PATH}:/shared:rw

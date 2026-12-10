@@ -1,0 +1,41 @@
+networks:
+  dns_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${DNS_NET_SUBNET}
+
+services:
+
+  pihole:
+    container_name: ${PIHOLE_CONTAINER_NAME}
+    image: ${PIHOLE_IMAGE}
+    restart: unless-stopped
+    depends_on:
+      - unbound
+    ports:
+      - "${HOST_LAN_IP}:53:53/tcp"
+      - "${HOST_LAN_IP}:53:53/udp"
+      - "${HOST_LAN_IP}:${PIHOLE_WEB_PORT}:80/tcp"
+    environment:
+      TZ: "${TZ}"
+      FTLCONF_webserver_api_password: "${FTLCONF_WEBSERVER_API_PASSWORD}"
+      FTLCONF_dns_upstreams: "${UNBOUND_IPV4_ADDRESS}#${UNBOUND_PORT}"
+      FTLCONF_dns_listeningMode: "${PIHOLE_LISTENING_MODE}"
+    volumes:
+      - ${STACK_DATA_DIR}/etc-pihole/:/etc/pihole
+      - ${STACK_DATA_DIR}/dnsmasq.d/:/etc/dnsmasq.d
+    networks:
+      dns_net:
+        ipv4_address: ${PIHOLE_IPV4_ADDRESS}
+
+  unbound:
+    container_name: ${UNBOUND_CONTAINER_NAME}
+    image: ${UNBOUND_IMAGE}
+    restart: unless-stopped
+    volumes:
+      - ${STACK_DATA_DIR}/unbound.conf:/etc/unbound/custom.conf.d/unbound.conf:ro
+      - ${STACK_DATA_DIR}/root.hints:/var/lib/unbound/root.hints
+    networks:
+      dns_net:
+        ipv4_address: ${UNBOUND_IPV4_ADDRESS}
